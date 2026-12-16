@@ -13,6 +13,10 @@ from tempfile import TemporaryDirectory
 from snitchai.segmentation import AngleSample, segment_curls
 
 
+DEFAULT_MIN_SPEED_DEG_S = 80.0
+DEFAULT_QUIET_MS = 200
+
+
 def read_angle_samples(trace: Path) -> Iterator[AngleSample | None]:
     previous_frame = previous_ms = -1
     with trace.open(encoding="utf-8") as source:
@@ -98,8 +102,8 @@ def main() -> None:
     parser.add_argument("trace", type=Path, help="Stage 2 feature JSONL trace")
     parser.add_argument("--examples", type=Path, required=True, help="Labeled training examples (JSON)")
     parser.add_argument("--output", type=Path, required=True, help="Output predictions (JSONL)")
-    parser.add_argument("--min-speed-deg-s", type=float, default=80.0)
-    parser.add_argument("--quiet-ms", type=int, default=200)
+    parser.add_argument("--min-speed-deg-s", type=float, default=DEFAULT_MIN_SPEED_DEG_S)
+    parser.add_argument("--quiet-ms", type=int, default=DEFAULT_QUIET_MS)
     args = parser.parse_args()
     try:
         count = classify_trace(args.trace, args.examples, args.output, args.min_speed_deg_s, args.quiet_ms)

@@ -1,6 +1,6 @@
 # SnitchAI
 
-SnitchAI is a learning project for recognizing deliberate, open-air hand gestures from video. Stage 1 converts a gesture clip into a timestamped landmark trace. Stage 2 extracts fingertip positions and joint angles. Stages 3 and 4 find and classify open-air finger curls. Stage 5 ranks whole gesture sequences. Evaluation across recording sessions remains a later milestone.
+SnitchAI is a learning project for recognizing deliberate, open-air hand gestures from video. Stage 1 converts a gesture clip into a timestamped landmark trace. Stage 2 extracts fingertip positions and joint angles. Stages 3 and 4 find and classify open-air finger curls. Stage 5 ranks whole gesture sequences. Stage 6 measures accuracy on labeled clips, with results broken down by recording session.
 
 ## Stage 1 setup
 
@@ -36,6 +36,7 @@ For example, at 30 fps, frame 15 has timestamp 500 ms. In a 1280 × 720 frame, l
 - `snitchai/features.py` contains the Stage 2 command and its geometry functions. It reads the Stage 1 JSONL trace without reopening the video or loading MediaPipe.
 - `snitchai/segmentation.py` finds complete curl movements. `snitchai/classify.py` reads the trace, runs segmentation, trains the gesture averages, and writes one prediction per segment.
 - `snitchai/decode.py` reuses the distances for all gesture labels in the Stage 4 predictions and ranks complete sequences.
+- `snitchai/evaluate.py` scores saved rankings or runs the pipeline on a manifest of held-out videos.
 - `pyproject.toml`, `.python-version`, and `uv.lock` record the runtime and dependencies.
 - `data/`, `models/`, and `runs/` hold local inputs, model downloads, and generated traces. Git ignores all three.
 
@@ -97,6 +98,35 @@ Make one Stage 2 trace by joining the three eight-frame bouts below in order. Nu
 | 3 | 175, 174, 160, 139, 137, 118, 117, 116 | 170, 168, 151, 131, 130, 118, 117, 117 |
 
 Use `A` for index-only and `B` for index-and-middle. Stage 4 produces distances `(A=3, B=46)`, `(A=23, B=26)`, and `(A=47, B=2)`. With no penalties, `A → A → B` ranks first at `3 + 23 + 2 = 28`. When `A → A` adds 7, that sequence costs 35 and `A → B → B` ranks first at `3 + 26 + 2 = 31`. This trace verifies the ranking behavior on controlled input. The costs are scores for ordering candidates, with accuracy on real gesture routines still to be measured.
+
+## Stage 6 · Record and evaluate gesture clips
+
+1. Record from a fixed camera at a constant frame rate, such as 30 fps. Keep one hand in frame with the middle joints of the fingers visible. For a routine such as index-only, then index-and-middle, curl in the air and open the hand again between movements. Pause for about half a second between curls and at the end. Label the gestures you actually performed in order, and keep the clip under `data/`.
+2. Use separate recording sessions for training, tuning, and testing. A small first study could use 10 single-curl clips per class in session 1 for training, six mixed-routine clips in session 2 for tuning, and six each in sessions 3 and 4 for testing. For a camera-angle comparison, use your usual angle in session 3 and change only that angle in session 4. Keep the same mix of routines in both. Record the session, camera setup, hand, and intended routine in your collection notes.
+3. Build `data/training-curls.json` from the training session using the Stage 4 examples format. For each clean single-curl training clip, run Stages 1–4 with the walkthrough examples to obtain `index_drop_deg` and `middle_drop_deg`. Pair those two measurements with the label in your recording notes. Use the tuning session to settle on a configuration before evaluating the test sessions. Keep missed detections and difficult but valid clips in the test denominator.
+
+Create a JSON array in `data/held-out.json` with one entry per test clip. File paths are relative to that manifest. For example, a test clip stored at `data/clips/c01.mp4` could have this entry.
+
+```json
+[
+  {
+    "id": "c01",
+    "session": "held-out-usual-angle",
+    "video": "clips/c01.mp4",
+    "expected": ["index-only curl", "index-and-middle curl"]
+  }
+]
+```
+
+Run the full pipeline and score the rankings in one command.
+
+```powershell
+uv run --locked -m snitchai.evaluate data/held-out.json --examples data/training-curls.json --model models/hand_landmarker.task --top-k 1 3 --output runs/held-out-report.json
+```
+
+Video mode uses the Stage 4 defaults for motion segmentation and accepts the same optional `--transition-penalties` file as Stage 5. To score existing Stage 5 results, give each entry a `ranked` path in place of `video` and omit `--examples` and `--model`. Ask Stage 5 for at least as many candidates as the largest k you plan to report, when enough candidates exist. An empty ranking counts as a miss. A missing file stops evaluation so you can fix the manifest or generate the ranking.
+
+Top-k accuracy asks whether the **entire** true sequence appears anywhere in the first k candidates, in the correct order. For five example clips with correct ranks `1, 2, 1, 3, absent`, top-1 is `2/5 = 40%` and top-3 is `4/5 = 80%`. These are example results. The report gives counts overall and by session, plus the true rank for each clip. It also reports the top-1 gesture error rate, which divides the number of gesture insertions, deletions, and substitutions by the number of labeled gestures. This shows how much of a routine was recovered when exact matching fails.
 
 ## Scope and limitations
 
