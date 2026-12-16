@@ -1,0 +1,9 @@
+[project]
+name = "snitchai"
+version = "0.1.0"
+description = "Landmark-based recognition of open-air hand gestures"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+    "mediapipe==1.4.0",
+    "opencv-contrib-python",
+]
