@@ -1,6 +1,6 @@
 # SnitchAI
 
-SnitchAI is a learning project for recognizing deliberate, open-air hand gestures from video. Stage 1 converts a gesture clip into a timestamped landmark trace. Stage 2 extracts fingertip positions and joint angles. Stages 3 and 4 find and classify open-air finger curls. Evaluation across recording sessions remains a later milestone.
+SnitchAI is a learning project for recognizing deliberate, open-air hand gestures from video. Stage 1 converts a gesture clip into a timestamped landmark trace. Stage 2 extracts fingertip positions and joint angles. Stages 3 and 4 find and classify open-air finger curls. Stage 5 ranks whole gesture sequences. Evaluation across recording sessions remains a later milestone.
 
 ## Stage 1 setup
 
@@ -35,6 +35,7 @@ For example, at 30 fps, frame 15 has timestamp 500 ms. In a 1280 × 720 frame, l
 - `snitchai/landmarks.py` contains the Stage 1 command and its reusable extraction function. A later processing stage can read the trace without loading MediaPipe again.
 - `snitchai/features.py` contains the Stage 2 command and its geometry functions. It reads the Stage 1 JSONL trace without reopening the video or loading MediaPipe.
 - `snitchai/segmentation.py` finds complete curl movements. `snitchai/classify.py` reads the trace, runs segmentation, trains the gesture averages, and writes one prediction per segment.
+- `snitchai/decode.py` reuses the distances for all gesture labels in the Stage 4 predictions and ranks complete sequences.
 - `pyproject.toml`, `.python-version`, and `uv.lock` record the runtime and dependencies.
 - `data/`, `models/`, and `runs/` hold local inputs, model downloads, and generated traces. Git ignores all three.
 
@@ -76,6 +77,26 @@ To reproduce the worked classifier, save these illustrative training examples as
 Run `uv run --locked -m snitchai.classify runs/gesture-features.jsonl --examples data/curl-examples.json --output runs/gesture-predictions.jsonl`. For the walkthrough, use a Stage 2 JSONL trace with frames numbered 0 through 7 at 100 ms intervals. In the `features.pip_deg` object, set `index` to `175, 174, 160, 139, 137, 119, 118, 117` across the eight frames and `middle` to `170, 168, 167, 165, 164, 161, 160, 160`.
 
 The worked trace yields one segment from 100 to 500 ms. Its angle drops are `(55°, 7°)`, compared with learned averages `(54°, 5°)` and `(56°, 52°)`. The distances are 3° and 46°, so the prediction is `index-only curl`. These examples verify the end-to-end behavior. Accuracy on new recordings requires labeled curls from actual gesture clips.
+
+## Stage 5 · Rank gesture sequences
+
+Run `uv run --locked -m snitchai.decode runs/gesture-predictions.jsonl --output runs/gesture-sequences.json --top-k 3`. The decoder uses the Stage 4 distance for each possible gesture in each segment. A sequence's cost is the sum of those distances and any penalties for adjacent gesture pairs. Lower costs rank higher. An empty prediction trace returns an empty list.
+
+For a routine where repeating an index-only curl is unusual, save `{"index-only curl": {"index-only curl": 7}}` in `data/gesture-transitions.json` and add `--transition-penalties data/gesture-transitions.json` to the command. Unlisted pairs add zero. This example uses a hand-chosen penalty on the same scale as the classifier distances.
+
+At each segment, the decoder keeps the cheapest `k` partial sequences **for each possible final gesture**. Two partial sequences with the same ending gesture face the same future costs. Keeping the best `k` for each ending preserves the candidates needed to find the best `k` complete sequences. Equal costs are ordered alphabetically by the full sequence of gesture labels.
+
+### Reproduce the three-gesture walkthrough
+
+Make one Stage 2 trace by joining the three eight-frame bouts below in order. Number frames from 0 to 23 and assign timestamps 0 to 2300 ms at 100 ms intervals. Each row's angle values go in `features.pip_deg.index` and `features.pip_deg.middle`. Run Stage 4 on the resulting trace with the same training examples as above, then run Stage 5.
+
+| Bout | Index PIP readings (degrees) | Middle PIP readings (degrees) |
+|---|---|---|
+| 1 | 175, 174, 160, 139, 137, 119, 118, 117 | 170, 168, 167, 165, 164, 161, 160, 160 |
+| 2 | 175, 174, 160, 139, 137, 119, 118, 117 | 170, 168, 161, 154, 153, 141, 140, 140 |
+| 3 | 175, 174, 160, 139, 137, 118, 117, 116 | 170, 168, 151, 131, 130, 118, 117, 117 |
+
+Use `A` for index-only and `B` for index-and-middle. Stage 4 produces distances `(A=3, B=46)`, `(A=23, B=26)`, and `(A=47, B=2)`. With no penalties, `A → A → B` ranks first at `3 + 23 + 2 = 28`. When `A → A` adds 7, that sequence costs 35 and `A → B → B` ranks first at `3 + 26 + 2 = 31`. This trace verifies the ranking behavior on controlled input. The costs are scores for ordering candidates, with accuracy on real gesture routines still to be measured.
 
 ## Scope and limitations
 
