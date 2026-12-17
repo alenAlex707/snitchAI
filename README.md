@@ -128,6 +128,21 @@ Video mode uses the Stage 4 defaults for motion segmentation and accepts the sam
 
 Top-k accuracy asks whether the **entire** true sequence appears anywhere in the first k candidates, in the correct order. For five example clips with correct ranks `1, 2, 1, 3, absent`, top-1 is `2/5 = 40%` and top-3 is `4/5 = 80%`. These are example results. The report gives counts overall and by session, plus the true rank for each clip. It also reports the top-1 gesture error rate, which divides the number of gesture insertions, deletions, and substitutions by the number of labeled gestures. This shows how much of a routine was recovered when exact matching fails.
 
+### Public-video pilot
+
+This pilot used the lower-left RGB view from the Dexter 1 previews at 25 fps. The five training excerpts came from `fingercount` and `fingerwave`. The four test excerpts came from the separate `pinch` and `random` recordings. All recordings show the same actor. Pinches serve as examples of index-dominant curls, and the `random` excerpt shows the index and middle fingers curling as part of a larger movement. The labels were assigned from the footage before scoring. [Dexter 1 dataset and citation](https://handtracker.mpi-inf.mpg.de/projects/handtracker_iccv2013/dexter1.htm)
+
+The training excerpts used these zero-based, inclusive frame ranges: `fingercount` 90–114 and 194–215, and `fingerwave` 119–148 for index-only. The index-and-middle examples were `fingerwave` 158–190 and 226–256. Each excerpt produced one complete curl using the default segmentation settings. The test run used those five examples, the default motion thresholds, and no transition penalties.
+
+| Test excerpt | Frames | Expected | First guess | Correct rank |
+|---|---:|---|---|---:|
+| `pinch-1` | 114–178 | A → A | A → B → A → A | Absent |
+| `pinch-2` | 180–250 | A → A → A | A → A → A → A → A | Absent |
+| `pinch-3` | 251–312 | A → A | A → A | 1 |
+| `random-1` | 93–108 | B | A | 2 |
+
+Here, A means index-only curl and B means index-and-middle curl. The four clips yielded **25% top-1 (1/4)** and **50% top-3 (2/4)**. Two clips produced extra segments. All candidates for those clips had the wrong length because the decoder assigns one label per detected segment. This pilot measures transfer between recordings of one actor and uses a mix of pinch and freeform movements. Accuracy on purposely recorded routines and across people remains unmeasured.
+
 ## Scope and limitations
 
 Stage 1 assumes one participant, one hand in view, and a constant frame rate. Dropped detections can occur during occlusion, blur, or rapid motion. Frame-index timestamps assume uniform frame spacing. Camera stability and differences across sessions still need to be measured on actual gesture clips.
