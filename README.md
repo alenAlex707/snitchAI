@@ -150,7 +150,26 @@ After adding the 15° minimum, the same four videos and fixed training examples 
 | Top-1 | 1/4 (25%) | 2/4 (50%) |
 | Top-3 | 2/4 (50%) | 4/4 (100%) |
 
-The curl counts in `pinch-1` and `pinch-2` dropped from four to two and from five to three, matching their labels. Their correct sequences ranked third and first, respectively. The other two clips kept their original ranks. These same four clips informed the fix, so the rerun verifies the correction on the pilot. Accuracy on new recordings and across people remains unmeasured.
+The curl counts in `pinch-1` and `pinch-2` dropped from four to two and from five to three, matching their labels. Their correct sequences ranked third and first, respectively. The other two clips kept their original ranks. These same four clips informed the fix, so the rerun verifies the correction on the pilot.
+
+### Test on new performers
+
+I labeled four new excerpts before scoring. The test used the same five Dexter 1 training examples, MediaPipe model, 80°/s speed threshold, 200 ms quiet interval, and 15° minimum net bend. No transition penalties were used. The new footage includes two signers and a hand-exercise demonstrator. The signing sequences use the visible finger curls as gesture labels. The exercise clips show supported index bends.
+
+| Test excerpt | Source frames | Expected sequence | Expected curls | Detected curls |
+|---|---:|---|---:|---:|
+| Come Here | 0–48 | A → A | 2 | 1 |
+| Rabbit Ears | 0–64 | B → B → B | 3 | 2 |
+| Joint Blocking 1 | 0–365 | A → A | 2 | 3 |
+| Joint Blocking 2 | 366–550 | A | 1 | 2 |
+
+Frame ranges are zero-based and inclusive. The videos were encoded at their source frame rates. Rabbit Ears was cropped to the hand on the left of the image, with x from 196 to 318 and y from 0 to 266 in the original 656 × 370 frame, excluding the upper crop bounds. The other clips used their original framing. Joint Blocking 1 and 2 were consecutive excerpts of `PIP-Joint-Blocking-1080p.mp4`.
+
+**Top-1 was 0/4 (0%) and top-3 was 0/4 (0%).** The segment count was wrong in every clip, so none of the decoder's candidates could match the full sequence. The result describes four clips with different performers, camera views, and forms of the gesture. A larger set of the same routines recorded across different people is needed to isolate the effect of the performer.
+
+Signing footage is from Hochgesang, J. A., Crasborn, O., and Lillo-Martin, D. (2026), *ASL Signbank*. [Citation](https://doi.org/10.6084/m9.figshare.9741788) · [Come Here](https://aslsignbank.com/dictionary/gloss/1907/) · [Rabbit Ears](https://aslsignbank.com/dictionary/gloss/234/) · [Reuse terms](https://aslsignbank.haskins.yale.edu/about/conditions/)
+
+The joint-blocking demonstration is from [Chirurgische Gemeinschaftspraxis Warendorf](https://chirurgie-warendorf.de/handchirurgie-warendorf/).
 
 ## Scope and limitations
 
