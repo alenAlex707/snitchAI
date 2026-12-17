@@ -109,7 +109,7 @@ def main() -> None:
     parser.add_argument("--quiet-ms", type=int, default=DEFAULT_QUIET_MS)
     parser.add_argument(
         "--min-drop-deg", type=float, default=DEFAULT_MIN_DROP_DEG,
-        help="Minimum net bend of either finger (0 disables the filter)",
+        help="Minimum net bend of either finger (0 uses the speed-only detector)",
     )
     args = parser.parse_args()
     try:

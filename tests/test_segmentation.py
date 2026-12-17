@@ -30,3 +30,21 @@ class SegmentCurlsTests(unittest.TestCase):
         angles = [(170, 170), (170, 155), (170, 155), (170, 155), (170, 155), (170, 155), (170, 155)]
         samples = [AngleSample(i, i * 40, index, middle) for i, (index, middle) in enumerate(angles)]
         self.assertEqual(list(segment_curls(samples, 80, 200)), [CurlSegment(0, 40, 0, 15)])
+
+    def test_reopening_completes_fast_curls_even_before_tracking_ends(self):
+        index_angles = [175, 125, 125, 170, 175, 120, 120, 170, 175]
+        samples = [AngleSample(i, i * 40, angle, 175) for i, angle in enumerate(index_angles)]
+        self.assertEqual(list(segment_curls([*samples, None], 80, 200)), [
+            CurlSegment(0, 40, 50, 0), CurlSegment(160, 200, 55, 0),
+        ])
+
+    def test_a_held_curl_needs_two_reopened_frames_before_counting_again(self):
+        index_angles = [
+            175, 45, 45, 45, 45, 45, 45,
+            165, 44, 61, 42, 42, 42, 42, 42, 42,
+            160, 172, 100, 100, 100, 100, 100, 100,
+        ]
+        samples = [AngleSample(i, i * 40, angle, 175) for i, angle in enumerate(index_angles)]
+        self.assertEqual(list(segment_curls(samples, 80, 200)), [
+            CurlSegment(0, 40, 130, 0), CurlSegment(680, 720, 72, 0),
+        ])

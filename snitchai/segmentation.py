@@ -23,6 +23,24 @@ class CurlSegment:
     middle_drop_deg: float
 
 
+def _has_reopened(
+    start: AngleSample, bent: AngleSample, previous: AngleSample, sample: AngleSample,
+    min_drop_deg: float,
+) -> bool:
+    if min_drop_deg == 0:
+        return False
+
+    for initial, closed, before, now in (
+        (start.index_deg, bent.index_deg, previous.index_deg, sample.index_deg),
+        (start.middle_deg, bent.middle_deg, previous.middle_deg, sample.middle_deg),
+    ):
+        bend = initial - closed
+        recovery = max(min_drop_deg, bend / 2)
+        if bend >= min_drop_deg and min(before, now) - closed >= recovery:
+            return True
+    return False
+
+
 def segment_curls(
     samples: Iterable[AngleSample | None],
     min_speed_deg_s: float,
@@ -30,32 +48,38 @@ def segment_curls(
     *,
     min_drop_deg: float = DEFAULT_MIN_DROP_DEG,
 ) -> Iterator[CurlSegment]:
-    """Yield completed movements with enough net bend in either finger."""
+    """Find curls separated by a reopening, with a quiet interval as a fallback end."""
     previous = start = last_moving = None
+    held_curl = None
     for sample in samples:
+        prior, previous = previous, sample
         if (
-            sample is None or previous is None
-            or sample.frame_index != previous.frame_index + 1
+            sample is None or prior is None
+            or sample.frame_index != prior.frame_index + 1
         ):
             # A tracking gap gives no evidence about when the curl ended.
-            start = last_moving = None
-        else:
-            elapsed_ms = sample.timestamp_ms - previous.timestamp_ms
-            largest_drop = max(
-                previous.index_deg - sample.index_deg,
-                previous.middle_deg - sample.middle_deg,
-            )
-            if 1000 * largest_drop >= min_speed_deg_s * elapsed_ms:
-                if start is None:
-                    start = previous
-                last_moving = sample
-            elif (
-                start is not None and last_moving is not None
-                and sample.timestamp_ms - last_moving.timestamp_ms >= quiet_ms
-            ):
+            start = last_moving = held_curl = None
+            continue
+
+        if held_curl is not None:
+            if _has_reopened(*held_curl, prior, sample, min_drop_deg):
+                held_curl = None
+            continue
+
+        elapsed_ms = sample.timestamp_ms - prior.timestamp_ms
+        largest_drop = max(prior.index_deg - sample.index_deg, prior.middle_deg - sample.middle_deg)
+        moving = 1000 * largest_drop >= min_speed_deg_s * elapsed_ms
+
+        if start is not None and last_moving is not None:
+            reopened = _has_reopened(start, last_moving, prior, sample, min_drop_deg)
+            settled = not moving and sample.timestamp_ms - last_moving.timestamp_ms >= quiet_ms
+            if reopened or settled:
                 index_drop = start.index_deg - last_moving.index_deg
                 middle_drop = start.middle_deg - last_moving.middle_deg
                 if min_drop_deg == 0 or max(index_drop, middle_drop) >= min_drop_deg:
+                    if not reopened and min_drop_deg > 0:
+                        # Settling can finish a curl while the finger is still bent.
+                        held_curl = (start, last_moving)
                     yield CurlSegment(
                         start_ms=start.timestamp_ms,
                         end_ms=last_moving.timestamp_ms,
@@ -63,4 +87,9 @@ def segment_curls(
                         middle_drop_deg=middle_drop,
                     )
                 start = last_moving = None
-        previous = sample
+                continue
+
+        if moving:
+            if start is None:
+                start = prior
+            last_moving = sample

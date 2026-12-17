@@ -60,7 +60,9 @@ Fingertip coordinates retain in-plane orientation. The joint angles are 2D proje
 
 ## Stages 3 and 4 · Segment and classify finger curls
 
-The segmenter looks for decreases in the index or middle PIP angle. By default, a decline of 80° per second counts as motion. For samples 100 ms apart, that is a drop of 8°. It records the start of the first moving interval and the end of the last. After 200 ms of quiet, it keeps the segment if at least one finger bent by 15° or more from start to end. This filters small, fast fluctuations. Missing detections or gaps in frame indices reset the segment, and the trace must contain enough quiet time to confirm the ending. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
+The segmenter looks for decreases in the index or middle PIP angle. By default, a decline of 80° per second counts as motion. For samples 100 ms apart, that is a drop of 8°. It records the start of the first moving interval and the end of the last, and requires at least 15° of net bend in one finger. A curl ends after 200 ms of quiet or when one of the curled fingers opens at least halfway back toward its starting angle (and by at least 15°) for two consecutive frames. If the quiet timer ends a curl while the finger is still bent, Stage 3 waits for that same evidence of reopening before counting another curl.
+
+Missing detections and frame gaps reset the segment. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
 
 The classifier takes the net angle drop from the start to the end of the segment, in degrees, for the index and middle fingers. For each label, it learns the mean of each feature from the supplied examples. It adds the absolute differences from each label's means and picks the smallest total. Exact ties go to the first label in alphabetical order. Output distances are in degrees.
 
@@ -165,7 +167,16 @@ I labeled four new excerpts before scoring. The test used the same five Dexter 1
 
 Frame ranges are zero-based and inclusive. The videos were encoded at their source frame rates. Rabbit Ears was cropped to the hand on the left of the image, with x from 196 to 318 and y from 0 to 266 in the original 656 × 370 frame, excluding the upper crop bounds. The other clips used their original framing. Joint Blocking 1 and 2 were consecutive excerpts of `PIP-Joint-Blocking-1080p.mp4`.
 
-**Top-1 was 0/4 (0%) and top-3 was 0/4 (0%).** The segment count was wrong in every clip, so none of the decoder's candidates could match the full sequence. The result describes four clips with different performers, camera views, and forms of the gesture. A larger set of the same routines recorded across different people is needed to isolate the effect of the performer.
+With the 15° minimum and the original quiet timer, **top-1 was 0/4 (0%) and top-3 was 0/4 (0%)**. Every candidate had the wrong sequence length. In Come Here, the finger reopened and curled again before the quiet timer separated the two movements. In Rabbit Ears, tracking was lost after the last reopening before the quiet timer could confirm the final curl. In the two exercise clips, Stage 3 accepted angle changes during a long hold as new curls. One held angle briefly jumped from about 29° to 165° and back to 26° across three frames.
+
+The reopening rule corrected the count in all four clips, from `1, 2, 3, 2` to `2, 3, 2, 1`. Come Here ranked third and the other three clips ranked first. The same five training examples, MediaPipe model, thresholds, and candidate ranking were used for both runs.
+
+| Batch | Top-1 before → after | Top-3 before → after |
+|---|---:|---:|
+| Original four clips | 2/4 (50%) → 2/4 (50%) | 4/4 (100%) → 4/4 (100%) |
+| Four clips from new performers | 0/4 (0%) → 3/4 (75%) | 0/4 (0%) → 4/4 (100%) |
+
+The eight clips were used to diagnose and verify the correction. The scores measure those batches. Testing generalization requires another set of clips.
 
 Signing footage is from Hochgesang, J. A., Crasborn, O., and Lillo-Martin, D. (2026), *ASL Signbank*. [Citation](https://doi.org/10.6084/m9.figshare.9741788) · [Come Here](https://aslsignbank.com/dictionary/gloss/1907/) · [Rabbit Ears](https://aslsignbank.com/dictionary/gloss/234/) · [Reuse terms](https://aslsignbank.haskins.yale.edu/about/conditions/)
 
