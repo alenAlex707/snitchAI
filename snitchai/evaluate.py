@@ -8,6 +8,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
+from snitchai.pipeline import run_video
+
 
 @dataclass(frozen=True)
 class Clip:
@@ -115,19 +117,8 @@ def summarize(results: list[ClipResult], top_k: list[int]) -> dict:
 def rank_video(
     video: Path, workspace: Path, examples: Path, model: Path, top_k: int, penalties: Path | None
 ) -> list[tuple[str, ...]]:
-    from snitchai.classify import DEFAULT_MIN_SPEED_DEG_S, DEFAULT_QUIET_MS, classify_trace
-    from snitchai.decode import decode_trace
-    from snitchai.features import extract_features
-    from snitchai.landmarks import extract_landmarks
-
-    landmarks = workspace / "landmarks.jsonl"
-    features = workspace / "features.jsonl"
-    predictions = workspace / "predictions.jsonl"
     ranked = workspace / "ranked.json"
-    extract_landmarks(video, model, landmarks)
-    extract_features(landmarks, features)
-    classify_trace(features, examples, predictions, DEFAULT_MIN_SPEED_DEG_S, DEFAULT_QUIET_MS)
-    decode_trace(predictions, ranked, top_k, penalties)
+    run_video(video, ranked, examples=examples, model=model, top_k=top_k, penalties=penalties)
     return read_ranking(ranked)
 
 

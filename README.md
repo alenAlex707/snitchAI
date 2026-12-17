@@ -2,6 +2,16 @@
 
 SnitchAI is a learning project for recognizing deliberate, open-air hand gestures from video. Stage 1 converts a gesture clip into a timestamped landmark trace. Stage 2 extracts fingertip positions and joint angles. Stages 3 and 4 find and classify open-air finger curls. Stage 5 ranks whole gesture sequences. Stage 6 measures accuracy on labeled clips, with results broken down by recording session.
 
+## Run a clip
+
+After [one-time setup](#stage-1-setup), put a constant-frame-rate video of one hand in `data/gesture.mp4`. Record an index-only curl or an index-and-middle curl. Leave at least half a second between movements and at the end. From the repository root, run:
+
+```powershell
+uv run --locked -m snitchai data/gesture.mp4
+```
+
+The command runs Stages 1–5, prints up to three guesses in order, and saves them to `runs/gesture-sequences.json`. It uses the [five recorded training examples](experiments/dexter1-training.json) by default. Use `--examples` for your own training file, `--top-k` to change the length of the shortlist, or `--output` to choose a different report path. An empty result means Stage 3 found zero complete curls. For accuracy measurements on labeled clips, use the [Stage 6 evaluator](#stage-6--record-and-evaluate-gesture-clips).
+
 ## Stage 1 setup
 
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/), then run the following commands from the repository root in PowerShell. The project selects Python 3.12 and `uv.lock` pins the dependency versions.
@@ -36,6 +46,7 @@ For example, at 30 fps, frame 15 has timestamp 500 ms. In a 1280 × 720 frame, l
 - `snitchai/features.py` contains the Stage 2 command and its geometry functions. It reads the Stage 1 JSONL trace without reopening the video or loading MediaPipe.
 - `snitchai/segmentation.py` finds complete curl movements. `snitchai/classify.py` reads the trace, runs segmentation, trains the gesture averages, and writes one prediction per segment.
 - `snitchai/decode.py` reuses the distances for all gesture labels in the Stage 4 predictions and ranks complete sequences.
+- `snitchai/pipeline.py` runs those stages for a single video. The one-command runner and the evaluator share it.
 - `snitchai/evaluate.py` scores saved rankings or runs the pipeline on a manifest of held-out videos.
 - `pyproject.toml`, `.python-version`, and `uv.lock` record the runtime and dependencies.
 - `data/`, `models/`, and `runs/` hold local inputs, model downloads, and generated traces. Git ignores all three.
