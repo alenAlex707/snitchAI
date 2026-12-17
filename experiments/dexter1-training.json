@@ -1,0 +1,27 @@
+[
+  {
+    "label": "index-only curl",
+    "index_drop_deg": 79.12965335673717,
+    "middle_drop_deg": 23.348999060721525
+  },
+  {
+    "label": "index-only curl",
+    "index_drop_deg": 103.1598504893783,
+    "middle_drop_deg": 10.075788877799482
+  },
+  {
+    "label": "index-only curl",
+    "index_drop_deg": 91.64732998553458,
+    "middle_drop_deg": 33.366777225462016
+  },
+  {
+    "label": "index-and-middle curl",
+    "index_drop_deg": 75.11409891928714,
+    "middle_drop_deg": 77.4690904271507
+  },
+  {
+    "label": "index-and-middle curl",
+    "index_drop_deg": 59.55465502288229,
+    "middle_drop_deg": 33.05366828712482
+  }
+]

@@ -1,0 +1,51 @@
+[
+  {
+    "id": "ask",
+    "session": "signbank-ask",
+    "video": "../data/fresh_gesture_evaluation/ask.mp4",
+    "expected": [
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "sorta",
+    "session": "signbank-sorta",
+    "video": "../data/fresh_gesture_evaluation/sorta.mp4",
+    "expected": [
+      "index-and-middle curl"
+    ]
+  },
+  {
+    "id": "title",
+    "session": "signbank-title",
+    "video": "../data/fresh_gesture_evaluation/title.mp4",
+    "expected": [
+      "index-and-middle curl"
+    ]
+  },
+  {
+    "id": "rabbit",
+    "session": "signbank-rabbit",
+    "video": "../data/fresh_gesture_evaluation/rabbit.mp4",
+    "expected": [
+      "index-and-middle curl",
+      "index-and-middle curl"
+    ]
+  },
+  {
+    "id": "opposition-right",
+    "session": "gionfrida-P4",
+    "video": "../data/fresh_gesture_evaluation/opposition-right.mp4",
+    "expected": [
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "opposition-left",
+    "session": "gionfrida-P4",
+    "video": "../data/fresh_gesture_evaluation/opposition-left.mp4",
+    "expected": [
+      "index-only curl"
+    ]
+  }
+]

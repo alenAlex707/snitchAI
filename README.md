@@ -182,6 +182,27 @@ Signing footage is from Hochgesang, J. A., Crasborn, O., and Lillo-Martin, D. (2
 
 The joint-blocking demonstration is from [Chirurgische Gemeinschaftspraxis Warendorf](https://chirurgie-warendorf.de/handchirurgie-warendorf/).
 
+### Frozen test on five additional performers
+
+Six clips were labeled from the footage before scoring. Four ASL Signbank clips show four different signers. Two thumb-opposition excerpts show the right and left hands of participant P4 in Gionfrida et al. The pipeline used commit `f053729` and the [original five Dexter 1 measurements](experiments/dexter1-training.json), with no retraining or threshold changes. [ASL Signbank](https://doi.org/10.6084/m9.figshare.9741788) · [Gionfrida et al.](https://doi.org/10.1371/journal.pone.0276799)
+
+| Clip | Source frames | Expected | Detected curls | Correct rank |
+|---|---:|---|---:|---:|
+| [Ask](https://aslsignbank.com/dictionary/gloss/23/) | 0–55 | A | 2 | Absent |
+| [Sorta](https://aslsignbank.com/dictionary/gloss/3998/) | 0–84 | B | 1 | 1 |
+| [Title](https://aslsignbank.com/dictionary/gloss/1243/) | 0–60 | B | 1 | 1 |
+| [Rabbit](https://aslsignbank.com/dictionary/gloss/59/) | 0–71 | B → B | 2 | 2 |
+| Opposition, right | 7330–7418 | A | 1 | 1 |
+| Opposition, left | 7092–7197 | A | 5 | Absent |
+
+**Top-1 was 50% (3/6). Top-3 was 66.7% (4/6).** In both misses, extra detected curls gave every candidate the wrong length. Five of the six clips contain a single gesture. With two labels available, top-3 on those clips mainly tests whether Stage 3 found the right count. The six clips form a small test with different filming conditions from the training footage. [Full evaluation report](experiments/fresh-gesture-report.json)
+
+To reproduce the batch, keep the source frame rates and use the inclusive, zero-based frame ranges above. Ask and Sorta use their original files. The `(left, top, right, bottom)` crops are `(152, 32, 312, 300)` for Title, `(920, 200, 1350, 820)` for Rabbit, `(150, 92, 354, 362)` for right opposition, and `(278, 92, 490, 362)` for left opposition. Right and bottom are exclusive. Rabbit has partially overlapping hands. The opposition excerpts retain the overlays in the published videos `output_RC_P4.mp4` and `output_LC_P4.mp4`. Save the clips to the local paths listed in the [evaluation manifest](experiments/fresh-gesture-manifest.json). [Published research videos](https://github.com/letiziagionfrida/finger_kinematics/tree/main/Output_example/example_output_videos) · [ASL Signbank reuse terms](https://aslsignbank.com/about/conditions/)
+
+```powershell
+uv run --locked -m snitchai.evaluate experiments/fresh-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/fresh-gesture-report.json
+```
+
 ## Scope and limitations
 
 Stage 1 assumes one participant, one hand in view, and a constant frame rate. Dropped detections can occur during occlusion, blur, or rapid motion. Frame-index timestamps assume uniform frame spacing. Camera stability and differences across sessions still need to be measured on actual gesture clips.
