@@ -10,7 +10,7 @@ from pathlib import Path
 from statistics import fmean
 from tempfile import TemporaryDirectory
 
-from snitchai.segmentation import AngleSample, segment_curls
+from snitchai.segmentation import DEFAULT_MIN_DROP_DEG, AngleSample, segment_curls
 
 
 DEFAULT_MIN_SPEED_DEG_S = 80.0
@@ -70,15 +70,18 @@ def fit_centroids(examples: Path) -> dict[str, tuple[float, float]]:
 
 
 def classify_trace(
-    trace: Path, examples: Path, output: Path, min_speed_deg_s: float, quiet_ms: int
+    trace: Path, examples: Path, output: Path, min_speed_deg_s: float, quiet_ms: int,
+    *, min_drop_deg: float = DEFAULT_MIN_DROP_DEG,
 ) -> int:
     if output.resolve() in (trace.resolve(), examples.resolve()):
         raise ValueError("Choose an output path distinct from the inputs.")
     if not math.isfinite(min_speed_deg_s) or min_speed_deg_s <= 0 or quiet_ms <= 0:
         raise ValueError("Motion speed and quiet interval must be positive.")
+    if not 0 <= min_drop_deg <= 180:
+        raise ValueError("Minimum curl angle drop must be between 0 and 180 degrees.")
 
     centroids = fit_centroids(examples)
-    segments = segment_curls(read_angle_samples(trace), min_speed_deg_s, quiet_ms)
+    segments = segment_curls(read_angle_samples(trace), min_speed_deg_s, quiet_ms, min_drop_deg=min_drop_deg)
     output.parent.mkdir(parents=True, exist_ok=True)
     with TemporaryDirectory(dir=output.parent) as staging:
         staged_output = Path(staging) / output.name
@@ -104,9 +107,16 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True, help="Output predictions (JSONL)")
     parser.add_argument("--min-speed-deg-s", type=float, default=DEFAULT_MIN_SPEED_DEG_S)
     parser.add_argument("--quiet-ms", type=int, default=DEFAULT_QUIET_MS)
+    parser.add_argument(
+        "--min-drop-deg", type=float, default=DEFAULT_MIN_DROP_DEG,
+        help="Minimum net bend of either finger (0 disables the filter)",
+    )
     args = parser.parse_args()
     try:
-        count = classify_trace(args.trace, args.examples, args.output, args.min_speed_deg_s, args.quiet_ms)
+        count = classify_trace(
+            args.trace, args.examples, args.output, args.min_speed_deg_s, args.quiet_ms,
+            min_drop_deg=args.min_drop_deg,
+        )
     except (OSError, ValueError) as error:
         parser.exit(1, f"{parser.prog}: {error}\n")
     print(f"Classified {count} complete gestures in {args.output}")

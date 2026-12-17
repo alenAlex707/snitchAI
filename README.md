@@ -60,7 +60,7 @@ Fingertip coordinates retain in-plane orientation. The joint angles are 2D proje
 
 ## Stages 3 and 4 · Segment and classify finger curls
 
-The segmenter looks for decreases in the index or middle PIP angle. By default, a decline of 80° per second counts as motion. For samples 100 ms apart, that is a drop of 8°. It records the start of the first moving interval and the end of the last. After 200 ms of quiet, it emits the segment. Missing detections or gaps in frame indices reset the segment, and the trace must contain enough quiet time to confirm the ending. Both defaults are configurable with `--min-speed-deg-s` and `--quiet-ms`.
+The segmenter looks for decreases in the index or middle PIP angle. By default, a decline of 80° per second counts as motion. For samples 100 ms apart, that is a drop of 8°. It records the start of the first moving interval and the end of the last. After 200 ms of quiet, it keeps the segment if at least one finger bent by 15° or more from start to end. This filters small, fast fluctuations. Missing detections or gaps in frame indices reset the segment, and the trace must contain enough quiet time to confirm the ending. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
 
 The classifier takes the net angle drop from the start to the end of the segment, in degrees, for the index and middle fingers. For each label, it learns the mean of each feature from the supplied examples. It adds the absolute differences from each label's means and picks the smallest total. Exact ties go to the first label in alphabetical order. Output distances are in degrees.
 
@@ -132,7 +132,7 @@ Top-k accuracy asks whether the **entire** true sequence appears anywhere in the
 
 This pilot used the lower-left RGB view from the Dexter 1 previews at 25 fps. The five training excerpts came from `fingercount` and `fingerwave`. The four test excerpts came from the separate `pinch` and `random` recordings. All recordings show the same actor. Pinches serve as examples of index-dominant curls, and the `random` excerpt shows the index and middle fingers curling as part of a larger movement. The labels were assigned from the footage before scoring. [Dexter 1 dataset and citation](https://handtracker.mpi-inf.mpg.de/projects/handtracker_iccv2013/dexter1.htm)
 
-The training excerpts used these zero-based, inclusive frame ranges: `fingercount` 90–114 and 194–215, and `fingerwave` 119–148 for index-only. The index-and-middle examples were `fingerwave` 158–190 and 226–256. Each excerpt produced one complete curl using the default segmentation settings. The test run used those five examples, the default motion thresholds, and no transition penalties.
+The training excerpts used zero-based, inclusive frame ranges. For index-only, use `fingercount` 90–114 and 194–215, and `fingerwave` 119–148. The index-and-middle examples were `fingerwave` 158–190 and 226–256. Each produced one complete curl. The original test used those five examples, the speed and quiet thresholds, and no transition penalties or minimum net bend.
 
 | Test excerpt | Frames | Expected | First guess | Correct rank |
 |---|---:|---|---|---:|
@@ -141,7 +141,16 @@ The training excerpts used these zero-based, inclusive frame ranges: `fingercoun
 | `pinch-3` | 251–312 | A → A | A → A | 1 |
 | `random-1` | 93–108 | B | A | 2 |
 
-Here, A means index-only curl and B means index-and-middle curl. The four clips yielded **25% top-1 (1/4)** and **50% top-3 (2/4)**. Two clips produced extra segments. All candidates for those clips had the wrong length because the decoder assigns one label per detected segment. This pilot measures transfer between recordings of one actor and uses a mix of pinch and freeform movements. Accuracy on purposely recorded routines and across people remains unmeasured.
+Here, A means index-only curl and B means index-and-middle curl. Three extra segments had net bends of at most 7°. A fourth occurred during reopening and had almost no net bend. Every candidate for either overcounted clip had the wrong length because the decoder assigns one label per detected segment.
+
+After adding the 15° minimum, the same four videos and fixed training examples produced these results.
+
+| Metric | Original | With 15° minimum |
+|---|---:|---:|
+| Top-1 | 1/4 (25%) | 2/4 (50%) |
+| Top-3 | 2/4 (50%) | 4/4 (100%) |
+
+The curl counts in `pinch-1` and `pinch-2` dropped from four to two and from five to three, matching their labels. Their correct sequences ranked third and first, respectively. The other two clips kept their original ranks. These same four clips informed the fix, so the rerun verifies the correction on the pilot. Accuracy on new recordings and across people remains unmeasured.
 
 ## Scope and limitations
 

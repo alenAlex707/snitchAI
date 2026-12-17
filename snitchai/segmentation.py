@@ -4,6 +4,9 @@ from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 
 
+DEFAULT_MIN_DROP_DEG = 15.0
+
+
 @dataclass(frozen=True)
 class AngleSample:
     frame_index: int
@@ -24,8 +27,10 @@ def segment_curls(
     samples: Iterable[AngleSample | None],
     min_speed_deg_s: float,
     quiet_ms: int,
+    *,
+    min_drop_deg: float = DEFAULT_MIN_DROP_DEG,
 ) -> Iterator[CurlSegment]:
-    """Yield movements after a quiet interval confirms their end."""
+    """Yield completed movements with enough net bend in either finger."""
     previous = start = last_moving = None
     for sample in samples:
         if (
@@ -48,11 +53,14 @@ def segment_curls(
                 start is not None and last_moving is not None
                 and sample.timestamp_ms - last_moving.timestamp_ms >= quiet_ms
             ):
-                yield CurlSegment(
-                    start_ms=start.timestamp_ms,
-                    end_ms=last_moving.timestamp_ms,
-                    index_drop_deg=start.index_deg - last_moving.index_deg,
-                    middle_drop_deg=start.middle_deg - last_moving.middle_deg,
-                )
+                index_drop = start.index_deg - last_moving.index_deg
+                middle_drop = start.middle_deg - last_moving.middle_deg
+                if min_drop_deg == 0 or max(index_drop, middle_drop) >= min_drop_deg:
+                    yield CurlSegment(
+                        start_ms=start.timestamp_ms,
+                        end_ms=last_moving.timestamp_ms,
+                        index_drop_deg=index_drop,
+                        middle_drop_deg=middle_drop,
+                    )
                 start = last_moving = None
         previous = sample
