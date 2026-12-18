@@ -37,7 +37,19 @@ def read_angle_samples(trace: Path) -> Iterator[AngleSample | None]:
                     if index_deg is not None and middle_deg is not None:
                         if not (0 <= index_deg <= 180 and 0 <= middle_deg <= 180):
                             raise ValueError("Joint angles must be between 0 and 180 degrees.")
-                        sample = AngleSample(frame_index, timestamp_ms, index_deg, middle_deg)
+                        index_radius = middle_radius = None
+                        if "fingertip_xy" in features:
+                            tips = features["fingertip_xy"]
+                            index_x, index_y = tips["index"]
+                            middle_x, middle_y = tips["middle"]
+                            index_radius = math.hypot(index_x, index_y)
+                            middle_radius = math.hypot(middle_x, middle_y)
+                            if not (math.isfinite(index_radius) and math.isfinite(middle_radius)):
+                                raise ValueError("Fingertip distances must be finite.")
+                        sample = AngleSample(
+                            frame_index, timestamp_ms, index_deg, middle_deg,
+                            index_radius, middle_radius,
+                        )
             except (KeyError, TypeError, ValueError) as error:
                 raise ValueError(f"{trace}:{line_number}: {error}") from error
             yield sample

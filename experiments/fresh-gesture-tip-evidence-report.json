@@ -1,0 +1,188 @@
+{
+  "overall": {
+    "clips": 6,
+    "clips_without_candidates": 0,
+    "top_k": {
+      "1": {
+        "correct": 5,
+        "accuracy": 0.8333333333333334
+      },
+      "3": {
+        "correct": 6,
+        "accuracy": 1.0
+      }
+    },
+    "top1_gesture_edits": 1,
+    "expected_gestures": 7,
+    "top1_gesture_error_rate": 0.14285714285714285
+  },
+  "by_session": {
+    "gionfrida-P4": {
+      "clips": 2,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 2,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 2,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 2,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-ask": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 1,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-rabbit": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 1,
+      "expected_gestures": 2,
+      "top1_gesture_error_rate": 0.5
+    },
+    "signbank-sorta": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 1,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-title": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 1,
+      "top1_gesture_error_rate": 0.0
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "ask",
+      "session": "signbank-ask",
+      "expected": [
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "sorta",
+      "session": "signbank-sorta",
+      "expected": [
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-and-middle curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "title",
+      "session": "signbank-title",
+      "expected": [
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-and-middle curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "rabbit",
+      "session": "signbank-rabbit",
+      "expected": [
+        "index-and-middle curl",
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-only curl",
+        "index-and-middle curl"
+      ],
+      "rank": 2,
+      "candidates": 3,
+      "top1_edits": 1
+    },
+    {
+      "clip_id": "opposition-right",
+      "session": "gionfrida-P4",
+      "expected": [
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "opposition-left",
+      "session": "gionfrida-P4",
+      "expected": [
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    }
+  ]
+}

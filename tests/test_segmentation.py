@@ -48,3 +48,32 @@ class SegmentCurlsTests(unittest.TestCase):
         self.assertEqual(list(segment_curls(samples, 80, 200)), [
             CurlSegment(0, 40, 130, 0), CurlSegment(680, 720, 72, 0),
         ])
+
+    def test_angle_jitter_needs_tip_movement_in_the_same_finger(self):
+        # The index angle oscillates during the hold. The middle fingertip
+        # moves, but its angle stays steady, so it cannot confirm those bends.
+        angles_and_radii = [
+            (175, 1.9, 1.9), (120, 1.4, 1.9), (120, 1.4, 1.9),
+            (175, 1.4, 1.9), (175, 1.4, 1.9),
+            (110, 1.3, 1.5), (110, 1.3, 1.5),
+            (175, 1.4, 1.9), (175, 1.4, 1.9),
+            (175, 1.9, 1.9), (175, 1.9, 1.9),
+            (115, 1.3, 1.9), (115, 1.3, 1.9),
+            (175, 1.9, 1.9), (175, 1.9, 1.9),
+        ]
+        samples = [
+            AngleSample(i, i * 40, angle, 175, index_radius, middle_radius)
+            for i, (angle, index_radius, middle_radius) in enumerate(angles_and_radii)
+        ]
+        self.assertEqual(list(segment_curls(samples, 80, 200)), [
+            CurlSegment(0, 40, 55, 0), CurlSegment(400, 440, 60, 0),
+        ])
+
+    def test_projected_tip_distance_can_increase_during_a_real_curl(self):
+        samples = [
+            AngleSample(0, 0, 175, 175, 1.8, 1.5),
+            AngleSample(1, 40, 175, 125, 1.8, 1.9),
+            AngleSample(2, 80, 175, 175, 1.8, 1.5),
+            AngleSample(3, 120, 175, 175, 1.8, 1.5),
+        ]
+        self.assertEqual(list(segment_curls(samples, 80, 200)), [CurlSegment(0, 40, 0, 50)])

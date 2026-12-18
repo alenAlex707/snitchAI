@@ -73,7 +73,9 @@ Fingertip coordinates retain in-plane orientation. The joint angles are 2D proje
 
 The segmenter looks for decreases in the index or middle PIP angle. By default, a decline of 80° per second counts as motion. For samples 100 ms apart, that is a drop of 8°. It records the start of the first moving interval and the end of the last, and requires at least 15° of net bend in one finger. A curl ends after 200 ms of quiet or when one of the curled fingers opens at least halfway back toward its starting angle (and by at least 15°) for two consecutive frames. If the quiet timer ends a curl while the finger is still bent, Stage 3 waits for that same evidence of reopening before counting another curl.
 
-Missing detections and frame gaps reset the segment. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
+A candidate curl also needs a change in the wrist-to-tip distance of at least 0.2 palm lengths in the same finger that meets the angle threshold. For example, a fingertip moving from 1.9 to 1.4 palm lengths from the wrist passes this check. If the distance moves from 1.4 to 1.5 while the estimated angle changes sharply, Stage 3 rejects that candidate. Using the magnitude of the distance change accommodates curls where the hand's orientation makes the projected distance increase. This second measurement helps reject unreliable joint angle estimates during a held pose. It can also reject genuine curls that barely change the projected distance.
+
+Missing detections and frame gaps reset the segment. Earlier angle-only feature traces still use the angle criteria. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
 
 The classifier takes the net angle drop from the start to the end of the segment, in degrees, for the index and middle fingers. For each label, it learns the mean of each feature from the supplied examples. It adds the absolute differences from each label's means and picks the smallest total. Exact ties go to the first label in alphabetical order. Output distances are in degrees.
 
@@ -212,6 +214,33 @@ To reproduce the batch, keep the source frame rates and use the inclusive, zero-
 
 ```powershell
 uv run --locked -m snitchai.evaluate experiments/fresh-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/fresh-gesture-report.json
+```
+
+### Confirming curls with fingertip movement
+
+The Ask clip's extra curl had a 30.3° middle-finger angle drop, while its middle fingertip moved just 0.012 palm lengths closer to the wrist. In left-hand opposition, the first candidate changed the index fingertip distance by 0.435 palm lengths. The four extra candidates during the held or reopening pose changed that distance by only 0.091, 0.141, 0.051, and 0.125 palm lengths. The angle trace alone was sensitive to fluctuating landmark estimates and image-plane projection.
+
+Based on these measurements, Stage 3 now requires a wrist-to-tip distance change of at least 0.2 palm lengths in the same finger that satisfies the angle threshold. The five training examples, existing angle and timing thresholds, videos, labels, and ranking method were kept fixed.
+
+| Clip | Expected curls | Before | After | Correct rank after |
+|---|---:|---:|---:|---:|
+| Ask | 1 | 2 | 1 | 1 |
+| Sorta | 1 | 1 | 1 | 1 |
+| Title | 1 | 1 | 1 | 1 |
+| Rabbit | 2 | 2 | 2 | 2 |
+| Opposition, right | 1 | 1 | 1 | 1 |
+| Opposition, left | 1 | 5 | 1 | 1 |
+
+| Batch | Top-1 before → after | Top-3 before → after |
+|---|---:|---:|
+| Six-clip benchmark | 3/6 (50%) → 5/6 (83.3%) | 4/6 (66.7%) → 6/6 (100%) |
+| Original four clips | 2/4 (50%) → 2/4 (50%) | 4/4 (100%) → 4/4 (100%) |
+| Four subsequent clips | 3/4 (75%) → 3/4 (75%) | 4/4 (100%) → 4/4 (100%) |
+
+All 14 clips were rerun from video. The six diagnostic clips were used to choose the new distance threshold, so their scores are regression results. Further independent footage is needed to assess whether the extra check generalizes across grips and camera angles. [Before report](experiments/fresh-gesture-report.json) · [After report](experiments/fresh-gesture-tip-evidence-report.json)
+
+```powershell
+uv run --locked -m snitchai.evaluate experiments/fresh-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/fresh-gesture-tip-evidence-report.json
 ```
 
 ## Scope and limitations

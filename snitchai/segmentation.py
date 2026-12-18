@@ -5,6 +5,7 @@ from dataclasses import dataclass
 
 
 DEFAULT_MIN_DROP_DEG = 15.0
+MIN_TIP_RADIUS_CHANGE = 0.2  # In units of palm length.
 
 
 @dataclass(frozen=True)
@@ -13,6 +14,8 @@ class AngleSample:
     timestamp_ms: int
     index_deg: float
     middle_deg: float
+    index_radius: float | None = None
+    middle_radius: float | None = None
 
 
 @dataclass(frozen=True)
@@ -21,6 +24,21 @@ class CurlSegment:
     end_ms: int
     index_drop_deg: float
     middle_drop_deg: float
+
+
+def _has_curl_evidence(start: AngleSample, bent: AngleSample, min_drop_deg: float) -> bool:
+    if min_drop_deg == 0:
+        return True
+
+    for drop, before, after in (
+        (start.index_deg - bent.index_deg, start.index_radius, bent.index_radius),
+        (start.middle_deg - bent.middle_deg, start.middle_radius, bent.middle_radius),
+    ):
+        if drop >= min_drop_deg:
+            # Older angle-only traces lack the extra geometric evidence.
+            if before is None or after is None or abs(after - before) >= MIN_TIP_RADIUS_CHANGE:
+                return True
+    return False
 
 
 def _has_reopened(
@@ -80,12 +98,13 @@ def segment_curls(
                     if not reopened and min_drop_deg > 0:
                         # Settling can finish a curl while the finger is still bent.
                         held_curl = (start, last_moving)
-                    yield CurlSegment(
-                        start_ms=start.timestamp_ms,
-                        end_ms=last_moving.timestamp_ms,
-                        index_drop_deg=index_drop,
-                        middle_drop_deg=middle_drop,
-                    )
+                    if _has_curl_evidence(start, last_moving, min_drop_deg):
+                        yield CurlSegment(
+                            start_ms=start.timestamp_ms,
+                            end_ms=last_moving.timestamp_ms,
+                            index_drop_deg=index_drop,
+                            middle_drop_deg=middle_drop,
+                        )
                 start = last_moving = None
                 continue
 
