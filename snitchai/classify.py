@@ -121,7 +121,7 @@ def main() -> None:
     parser.add_argument("--quiet-ms", type=int, default=DEFAULT_QUIET_MS)
     parser.add_argument(
         "--min-drop-deg", type=float, default=DEFAULT_MIN_DROP_DEG,
-        help="Minimum net bend of either finger (0 uses the speed-only detector)",
+        help="Angle-based minimum bend; tip-confirmed contractions need two-thirds of this (0 uses speed only)",
     )
     args = parser.parse_args()
     try:

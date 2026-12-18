@@ -75,7 +75,9 @@ The segmenter looks for decreases in the index or middle PIP angle. By default, 
 
 A candidate curl also needs a change in the wrist-to-tip distance of at least 0.2 palm lengths in the same finger that meets the angle threshold. For example, a fingertip moving from 1.9 to 1.4 palm lengths from the wrist passes this check. If the distance moves from 1.4 to 1.5 while the estimated angle changes sharply, Stage 3 rejects that candidate. Using the magnitude of the distance change accommodates curls where the hand's orientation makes the projected distance increase. This second measurement helps reject unreliable joint angle estimates during a held pose. It can also reject genuine curls that barely change the projected distance.
 
-Missing detections and frame gaps reset the segment. Earlier angle-only feature traces still use the angle criteria. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
+Stage 3 also checks the index and middle fingertip distances individually for inward contractions that the angle detector misses. Each candidate needs an opening pose supported by nearby observations within 0.15 palm lengths, an initial PIP angle of at least 90°, and a contraction of at least 0.2 palm lengths. At least two frames must be partly contracted (0.1 palm lengths or more). The finger still needs to meet the motion-speed threshold and show some angle change: two-thirds of `--min-drop-deg`, or 10° by default. This helps when the projection makes a real bend look small. The distance must recover halfway back toward the opening (by at least 0.1 palm lengths) for two frames before another contraction can start. Overlapping angle and distance candidates produce one event. If multiple additional distance candidates overlap, the largest contraction supplies the event.
+
+Missing detections and frame gaps delimit continuous tracking runs. A confirmed distance contraction can be counted when a run ends if at least one observation follows its deepest contraction. This retains observed curls when the hand disappears during a hold. A short angle-based event immediately after tracking resumes requires a second nearby observation of its opening pose, which helps reject distorted measurements when a hand enters the image. Earlier angle-only feature traces still use the angle criteria. The classifier CLI exposes `--min-speed-deg-s`, `--quiet-ms`, and `--min-drop-deg`. A minimum drop of `0` reproduces the original speed-only rule.
 
 The classifier takes the net angle drop from the start to the end of the segment, in degrees, for the index and middle fingers. For each label, it learns the mean of each feature from the supplied examples. It adds the absolute differences from each label's means and picks the smallest total. Exact ties go to the first label in alphabetical order. Output distances are in degrees.
 
@@ -267,6 +269,37 @@ uv run --locked -m snitchai.evaluate experiments/independent-gesture-manifest.js
 ```
 
 Video source is Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2026), *ASL Signbank*. [Dataset citation](https://doi.org/10.6084/m9.figshare.9741788) · [CC BY-NC-SA 4.0 reuse terms](https://aslsignbank.com/about/conditions/).
+
+### Recovering missed single-finger contractions
+
+In Bird and Cat, tracking disappeared before the angle detector observed enough quiet or a complete reopening. Bird's second contraction shortened the wrist-to-index distance by about 0.83 palm lengths. Cat's index contraction shortened it by about 0.71 palm lengths and stayed contracted for several frames. Both motions were visible before tracking was lost. In Who, the middle-finger angle fluctuated while the index performed three separate curls. The second index curl reduced the wrist-to-tip distance by 0.26 palm lengths, while its projected joint angle changed by only about 10°, below the original 15° threshold.
+
+Stage 3 adds the independent fingertip-distance check described above to recover these events. It also rejects a brief unsupported angle transient at tracking acquisition. For example, in Title, strong angle fluctuations at frames 15–17 came from the hand entering the image; the visible curl happened later. The updated detector reports the later movement. The training averages and sequence ranking were kept fixed.
+
+| Clip | Expected | Before | After | Correct rank after |
+|---|---:|---:|---:|---:|
+| Bird | 2 | 1 | 2 | 1 |
+| Who | 3 | 0 | 3 | 1 |
+| Cat | 1 | 0 | 1 | 1 |
+
+| Batch | Top-1 before → after | Top-3 before → after | Full report |
+|---|---:|---:|---|
+| Original Dexter 1 pilot | 2/4 (50%) → 2/4 (50%) | 4/4 (100%) → 4/4 (100%) | [Report](experiments/online-pilot-radius-recovery-report.json) |
+| Cross-person pilot | 3/4 (75%) → 3/4 (75%) | 4/4 (100%) → 4/4 (100%) | [Report](experiments/cross-person-radius-recovery-report.json) |
+| Previous six clips | 5/6 (83.3%) → 5/6 (83.3%) | 6/6 (100%) → 6/6 (100%) | [Report](experiments/fresh-gesture-radius-recovery-report.json) |
+| Independent six clips | 3/6 (50%) → 6/6 (100%) | 3/6 (50%) → 6/6 (100%) | [Report](experiments/independent-gesture-radius-recovery-report.json) |
+| **All 20 clips** | **13/20 (65%) → 16/20 (80%)** | **17/20 (85%) → 20/20 (100%)** | |
+
+All four batches were rerun from the original videos. The latest six clips informed the fix, and all earlier clips were used to check for regressions. The combined scores measure these diagnostic batches; a new sample is required to measure generalization. The Stage 3 tests cover confirmed contractions ending at a tracking gap, consecutive weak-angle curls, unstable tracking acquisition, and the earlier overcounting cases.
+
+Reproduce the four evaluation runs with the [Dexter 1](experiments/online-pilot-manifest.json), [cross-person](experiments/cross-person-manifest.json), [six-clip](experiments/fresh-gesture-manifest.json), and [independent](experiments/independent-gesture-manifest.json) manifests, the source excerpts described above, and the fixed training and model files.
+
+```powershell
+uv run --locked -m snitchai.evaluate experiments/online-pilot-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/online-pilot-radius-recovery-report.json
+uv run --locked -m snitchai.evaluate experiments/cross-person-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/cross-person-radius-recovery-report.json
+uv run --locked -m snitchai.evaluate experiments/fresh-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/fresh-gesture-radius-recovery-report.json
+uv run --locked -m snitchai.evaluate experiments/independent-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/independent-gesture-radius-recovery-report.json
+```
 
 ## Scope and limitations
 

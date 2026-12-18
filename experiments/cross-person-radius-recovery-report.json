@@ -1,0 +1,134 @@
+{
+  "overall": {
+    "clips": 4,
+    "clips_without_candidates": 0,
+    "top_k": {
+      "1": {
+        "correct": 3,
+        "accuracy": 0.75
+      },
+      "3": {
+        "correct": 4,
+        "accuracy": 1.0
+      }
+    },
+    "top1_gesture_edits": 1,
+    "expected_gestures": 8,
+    "top1_gesture_error_rate": 0.125
+  },
+  "by_session": {
+    "signbank-come-here": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 0,
+          "accuracy": 0.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 1,
+      "expected_gestures": 2,
+      "top1_gesture_error_rate": 0.5
+    },
+    "signbank-rabbit-ears": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 3,
+      "top1_gesture_error_rate": 0.0
+    },
+    "warendorf": {
+      "clips": 2,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 2,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 2,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 3,
+      "top1_gesture_error_rate": 0.0
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "come-here",
+      "session": "signbank-come-here",
+      "expected": [
+        "index-only curl",
+        "index-only curl"
+      ],
+      "top1": [
+        "index-and-middle curl",
+        "index-only curl"
+      ],
+      "rank": 3,
+      "candidates": 3,
+      "top1_edits": 1
+    },
+    {
+      "clip_id": "rabbit-ears",
+      "session": "signbank-rabbit-ears",
+      "expected": [
+        "index-and-middle curl",
+        "index-and-middle curl",
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-and-middle curl",
+        "index-and-middle curl",
+        "index-and-middle curl"
+      ],
+      "rank": 1,
+      "candidates": 3,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "blocking-1",
+      "session": "warendorf",
+      "expected": [
+        "index-only curl",
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl",
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 3,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "blocking-2",
+      "session": "warendorf",
+      "expected": [
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    }
+  ]
+}

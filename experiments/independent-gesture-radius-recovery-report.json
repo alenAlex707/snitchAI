@@ -1,0 +1,211 @@
+{
+  "overall": {
+    "clips": 6,
+    "clips_without_candidates": 0,
+    "top_k": {
+      "1": {
+        "correct": 6,
+        "accuracy": 1.0
+      },
+      "3": {
+        "correct": 6,
+        "accuracy": 1.0
+      }
+    },
+    "top1_gesture_edits": 0,
+    "expected_gestures": 10,
+    "top1_gesture_error_rate": 0.0
+  },
+  "by_session": {
+    "signbank-performer-01": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 2,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-performer-02": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 2,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-performer-03": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 3,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-performer-04": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 1,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-performer-05": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 1,
+      "top1_gesture_error_rate": 0.0
+    },
+    "signbank-performer-06": {
+      "clips": 1,
+      "clips_without_candidates": 0,
+      "top_k": {
+        "1": {
+          "correct": 1,
+          "accuracy": 1.0
+        },
+        "3": {
+          "correct": 1,
+          "accuracy": 1.0
+        }
+      },
+      "top1_gesture_edits": 0,
+      "expected_gestures": 1,
+      "top1_gesture_error_rate": 0.0
+    }
+  },
+  "clips": [
+    {
+      "clip_id": "bird",
+      "session": "signbank-performer-01",
+      "expected": [
+        "index-only curl",
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl",
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 3,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "duck",
+      "session": "signbank-performer-02",
+      "expected": [
+        "index-and-middle curl",
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-and-middle curl",
+        "index-and-middle curl"
+      ],
+      "rank": 1,
+      "candidates": 3,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "who",
+      "session": "signbank-performer-03",
+      "expected": [
+        "index-only curl",
+        "index-only curl",
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl",
+        "index-only curl",
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 3,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "cat",
+      "session": "signbank-performer-04",
+      "expected": [
+        "index-only curl"
+      ],
+      "top1": [
+        "index-only curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "take",
+      "session": "signbank-performer-05",
+      "expected": [
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-and-middle curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    },
+    {
+      "clip_id": "consume",
+      "session": "signbank-performer-06",
+      "expected": [
+        "index-and-middle curl"
+      ],
+      "top1": [
+        "index-and-middle curl"
+      ],
+      "rank": 1,
+      "candidates": 2,
+      "top1_edits": 0
+    }
+  ]
+}

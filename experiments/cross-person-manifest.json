@@ -1,0 +1,38 @@
+[
+  {
+    "id": "come-here",
+    "session": "signbank-come-here",
+    "video": "../data/cross_person_pilot/come-here.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "rabbit-ears",
+    "session": "signbank-rabbit-ears",
+    "video": "../data/cross_person_pilot/rabbit-ears.mp4",
+    "expected": [
+      "index-and-middle curl",
+      "index-and-middle curl",
+      "index-and-middle curl"
+    ]
+  },
+  {
+    "id": "blocking-1",
+    "session": "warendorf",
+    "video": "../data/cross_person_pilot/blocking-1.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "blocking-2",
+    "session": "warendorf",
+    "video": "../data/cross_person_pilot/blocking-2.mp4",
+    "expected": [
+      "index-only curl"
+    ]
+  }
+]

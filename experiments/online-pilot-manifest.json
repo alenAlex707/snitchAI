@@ -1,0 +1,38 @@
+[
+  {
+    "id": "pinch-1",
+    "session": "dexter1-pinch",
+    "video": "../data/online_pilot/pinch-1.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "pinch-2",
+    "session": "dexter1-pinch",
+    "video": "../data/online_pilot/pinch-2.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl",
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "pinch-3",
+    "session": "dexter1-pinch",
+    "video": "../data/online_pilot/pinch-3.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl"
+    ]
+  },
+  {
+    "id": "random-1",
+    "session": "dexter1-random",
+    "video": "../data/online_pilot/random-1.mp4",
+    "expected": [
+      "index-and-middle curl"
+    ]
+  }
+]
