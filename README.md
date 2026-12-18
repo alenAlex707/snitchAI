@@ -243,6 +243,31 @@ All 14 clips were rerun from video. The six diagnostic clips were used to choose
 uv run --locked -m snitchai.evaluate experiments/fresh-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/fresh-gesture-tip-evidence-report.json
 ```
 
+### Independent test after fingertip confirmation
+
+Six new ASL Signbank recordings were selected for visible index-only or index-and-middle curls. Each video shows a visibly different performer from the other five and from the previous Signbank test clips. Session names in the manifest are local labels for these recordings. The source videos were used in full at their original resolution and frame rate. The expected sequences and approximate movement frames were recorded by visual inspection before any predictions were generated. The [manifest](experiments/independent-gesture-manifest.json) includes source links, annotations, frame counts, and SHA-256 hashes for the downloaded clips.
+
+The pipeline ran at commit `92d8e24`, with the same 80°/s motion threshold, 200 ms quiet interval, 15° angle drop, and 0.2-palm-length fingertip distance check. It used the original [five Dexter 1 training examples](experiments/dexter1-training.json), the hand landmarker model, and unweighted sequence ranking. No settings were changed while collecting or scoring this batch.
+
+| Clip | Expected | Detected curls | First guess | Correct rank |
+|---|---|---:|---|---:|
+| [Bird](https://aslsignbank.com/dictionary/gloss/361/) | A → A | 1 | A | Absent |
+| [Duck](https://aslsignbank.com/dictionary/gloss/446/) | B → B | 2 | B → B | 1 |
+| [Who](https://aslsignbank.com/dictionary/gloss/2283/) | A → A → A | 0 | Empty | Absent |
+| [Cat](https://aslsignbank.com/dictionary/gloss/347/) | A | 0 | Empty | Absent |
+| [Take](https://aslsignbank.com/dictionary/gloss/1159/) | B | 1 | B | 1 |
+| [Consume](https://aslsignbank.com/dictionary/gloss/1133/) | B | 1 | B | 1 |
+
+**Top-1 was 3/6 (50%). Top-3 was 3/6 (50%).** All three misses had too few detected curls. The correct sequence could therefore never appear in their ranked candidate lists. The top-1 gesture error rate was 5/10 (50%). This is a small, manually selected sample of new signing footage from a shared recording setup. The scores show that the current segmentation still misses some single-finger gestures on unseen clips. [Full independent evaluation report](experiments/independent-gesture-report.json)
+
+To reproduce the run, save each linked Signbank video to the filename given in the manifest. Check its SHA-256 against the manifest and keep the original frame rate. The training file's SHA-256 is `70212548b42a9c9c19e0906473ed52c1d39d285e7d6efa1390f0458fc5eb68d0`, and the local MediaPipe model's SHA-256 is `fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1`.
+
+```powershell
+uv run --locked -m snitchai.evaluate experiments/independent-gesture-manifest.json --examples experiments/dexter1-training.json --model models/hand_landmarker.task --top-k 1 3 --output runs/independent-gesture-report.json
+```
+
+Video source is Hochgesang, J. A., Crasborn, O., & Lillo-Martin, D. (2026), *ASL Signbank*. [Dataset citation](https://doi.org/10.6084/m9.figshare.9741788) · [CC BY-NC-SA 4.0 reuse terms](https://aslsignbank.com/about/conditions/).
+
 ## Scope and limitations
 
 Stage 1 assumes one participant, one hand in view, and a constant frame rate. Dropped detections can occur during occlusion, blur, or rapid motion. Frame-index timestamps assume uniform frame spacing. Camera stability and differences across sessions still need to be measured on actual gesture clips.

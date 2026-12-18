@@ -1,0 +1,84 @@
+[
+  {
+    "id": "bird",
+    "session": "signbank-performer-01",
+    "video": "../data/independent_gesture_evaluation/bird.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl"
+    ],
+    "source": "https://aslsignbank.com/dictionary/gloss/361/",
+    "frames": 66,
+    "fps": 23.97607236414568,
+    "sha256": "0f4974fbd801ae73c4597ca7997ea91ae16dd1d4f314c51e733eefd5fbcbe741",
+    "annotation": "Index folds in twice, around frames 27\u201329 and 35\u201337."
+  },
+  {
+    "id": "duck",
+    "session": "signbank-performer-02",
+    "video": "../data/independent_gesture_evaluation/duck.mp4",
+    "expected": [
+      "index-and-middle curl",
+      "index-and-middle curl"
+    ],
+    "source": "https://aslsignbank.com/dictionary/gloss/446/",
+    "frames": 46,
+    "fps": 23.976093402520384,
+    "sha256": "962c763c716856b7d8fab8858edca8b23ec58173cd74a46d0ab89321e1368c94",
+    "annotation": "Index and middle fingers close together twice, around frames 14\u201316 and 20\u201322."
+  },
+  {
+    "id": "who",
+    "session": "signbank-performer-03",
+    "video": "../data/independent_gesture_evaluation/who.mp4",
+    "expected": [
+      "index-only curl",
+      "index-only curl",
+      "index-only curl"
+    ],
+    "source": "https://aslsignbank.com/dictionary/gloss/2283/",
+    "frames": 59,
+    "fps": 23.976051040542554,
+    "sha256": "c298744f47c023bc6a011d7c298fd336ccec4b0db3995f9ef2ed7df25b40349a",
+    "annotation": "Index opens and bends three times at the lips, around frames 20\u201322, 24\u201326 and 28\u201330."
+  },
+  {
+    "id": "cat",
+    "session": "signbank-performer-04",
+    "video": "../data/independent_gesture_evaluation/cat.mp4",
+    "expected": [
+      "index-only curl"
+    ],
+    "source": "https://aslsignbank.com/dictionary/gloss/347/",
+    "frames": 46,
+    "fps": 23.976023976023978,
+    "sha256": "5d5e6f30e6f987d7734816a8f40b48378220d73e5414c380e91b389246f2953b",
+    "annotation": "Left index forms a pinch with the thumb as the hand moves away from the cheek, around frames 16\u201320."
+  },
+  {
+    "id": "take",
+    "session": "signbank-performer-05",
+    "video": "../data/independent_gesture_evaluation/take.mp4",
+    "expected": [
+      "index-and-middle curl"
+    ],
+    "source": "https://aslsignbank.com/dictionary/gloss/1159/",
+    "frames": 44,
+    "fps": 23.976023976023978,
+    "sha256": "8294ae9aa51d32135c2e09e394fc8a89875c398062b75519d23a88936fe7a0f0",
+    "annotation": "Open right hand closes into a fist around frames 17\u201319 and holds."
+  },
+  {
+    "id": "consume",
+    "session": "signbank-performer-06",
+    "video": "../data/independent_gesture_evaluation/consume.mp4",
+    "expected": [
+      "index-and-middle curl"
+    ],
+    "source": "https://aslsignbank.com/dictionary/gloss/1133/",
+    "frames": 56,
+    "fps": 23.976023976023978,
+    "sha256": "74e0583ae4cb26250eb0a24dfc5226e5ccc80ef19809cb1a6331e557435f0768",
+    "annotation": "Open right hand closes into a fist around frames 28\u201332 and holds."
+  }
+]
